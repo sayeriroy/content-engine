@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Specialized Blog Post Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="bg-slate-100 text-slate-800 flex items-center justify-center min-h-screen p-6">
+  <div class="bg-white w-full max-w-3xl p-8 rounded-2xl shadow-lg">
+    <h1 class="text-3xl font-bold text-center mb-6">John Owens Blog Generator</h1>
+
+    <form id="blog-form" class="space-y-4">
+      <div>
+        <label>Topic:</label>
+        <input id="topic" type="text" class="w-full p-2 border rounded" placeholder="e.g. The Dangers of DIY Plumbing" />
+      </div>
+      <div>
+        <label>Keywords:</label>
+        <textarea id="keywords" class="w-full p-2 border rounded" placeholder="e.g. drain repair, plumber Sonoma County"></textarea>
+      </div>
+      <div>
+        <label>Length:</label>
+        <input id="length" type="text" class="w-full p-2 border rounded" value="Minimum 3,000 words" />
+      </div>
+      <button type="submit" class="bg-blue-600 text-white w-full py-2 rounded hover:bg-blue-700">
+        Generate Blog
+      </button>
+    </form>
+
+    <div id="loading" class="hidden text-center mt-4">⏳ Generating blog post...</div>
+    <div id="output" class="hidden mt-6 p-4 bg-slate-50 border rounded"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('blog-form');
+    const output = document.getElementById('output');
+    const loading = document.getElementById('loading');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loading.classList.remove('hidden');
+      output.classList.add('hidden');
+
+      const topic = document.getElementById('topic').value;
+      const keywords = document.getElementById('keywords').value;
+      const length = document.getElementById('length').value;
+
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, keywords, length })
+      });
+
+      const data = await response.json();
+      output.innerHTML = marked.parse(data.blog);
+      output.classList.remove('hidden');
+      loading.classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
